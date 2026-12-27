@@ -30,36 +30,84 @@
   if (chBox) { chBox.addEventListener('mouseenter', function () { if (!chTouch) chClear(); }); chBox.addEventListener('mouseleave', function () { if (curCh !== null && !chTouch) chArm(); }); }
   setInterval(function () { if (curCh === null) return; var hov = false; try { hov = chBox.matches(':hover'); } catch (e) {} if (chTouch) return; if (hov) chClear(); else if (!chTimer) chArm(); }, 400);
   window.addEventListener('resize', chPlace);
-  // collection card flip
-  // Collection details. Hover (mouse only) previews; a click/tap PINS the card open. A pinned card closes only by: its arrow, Escape,
-  // "اطلب عرضك", a click outside, or opening another card. One card open at a time.
-  function flipCard(c, on, quiet) {
-    if (c.classList.contains('flip') === on) return;
-    if (on) $$('.card.flip').forEach(function (o) { if (o !== c) { o._pin = false; flipCard(o, false, true); } });
-    if (!on) { c._pin = false; clearTimeout(c._lt); }
-    c.classList.toggle('flip', on); var b = c.querySelector('.fbtn'); b.setAttribute('aria-expanded', on); c.querySelector('.cb').setAttribute('aria-hidden', !on); $$('.cbtn,.bk', c).forEach(function (x) { x.tabIndex = on ? 0 : -1; });
-    if (!quiet) setTimeout(function () { if (c.classList.contains('flip') === on) (on ? c.querySelector('.bk') : b).focus({ preventScroll: true }); }, on ? 400 : 0);
+  // product detail modal: tapping a card opens a focused detail view (sourced from the card's own data)
+  var pModal = $('#pModal'), pModalBody = $('#pModalBody'), modalReturn = null;
+  function txt(el) { return el ? el.textContent.trim() : ''; }
+  function openModal(card, trigger) {
+    if (!pModal || !pModalBody) return;
+    var img = $('.cf img', card), fam = $('.fam', card), name = $('.cn', card), type = $('.ct', card), price = $('.pr .pr', card) || $('.cf .pr', card), dl = $('.cb dl', card);
+    pModalBody.innerHTML = '<div class="pm-grid"><img class="pm-img" src="' + (img ? img.getAttribute('src') : '') + '" alt="' + (img ? img.getAttribute('alt') || '' : '') + '"><div class="pm-info">' + (fam ? '<em class="fam">' + fam.innerHTML + '</em>' : '') + '<h3 class="pm-name">' + (name ? name.innerHTML : '') + '</h3>' + (type ? '<p class="pm-type">' + type.innerHTML + '</p>' : '') + (price ? '<span class="pr">' + price.innerHTML + '</span>' : '') + '<a class="btn pm-cta" href="#consultation">اطلب عرضك</a></div></div>' + (dl ? '<div class="pm-details">' + dl.outerHTML + '</div>' : '');
+    modalReturn = trigger || null;
+    pModal.hidden = false;
+    document.body.classList.add('modal-open');
+    var x = $('.modal-x', pModal); if (x) x.focus({ preventScroll: true });
   }
-  function anyPinned() { return $$('.card').some(function (x) { return x._pin; }); }
-  $$('.card').forEach(function (c) {
-    var enter = function () { clearTimeout(c._lt); if (!anyPinned()) flipCard(c, true, true); };
-    // hover opens only from the central zone of the image (middle 56%), so passing over the edges does nothing
-    var zone = function (e) { var im = c.querySelector('.cf img') || c, r = im.getBoundingClientRect(); if (!r.width || !r.height) return false; var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; return x >= .22 && x <= .78 && y >= .22 && y <= .78; };
-    var move = function (e) { if (c.classList.contains('flip')) { clearTimeout(c._lt); return; } if (zone(e)) enter(); };
-    var leave = function () { clearTimeout(c._lt); if (c._pin) return; c._lt = setTimeout(function () { if (!c._pin && !c.matches(':hover')) flipCard(c, false, true); }, 150); };
-    c.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.bk,.cbtn')) return; flipCard(c, true); c._pin = true; });
-    c.querySelector('.bk').addEventListener('click', function (e) { e.stopPropagation(); flipCard(c, false); });
-    c.querySelector('.cbtn').addEventListener('click', function () { flipCard(c, false, true); });
-    if (window.PointerEvent) {
-      c.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') move(e); });
-      c.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') leave(); });
-    } else { c.addEventListener('mousemove', move); c.addEventListener('mouseleave', leave); }
-    c.addEventListener('keydown', function (e) { if (e.key === 'Escape' && c.classList.contains('flip')) flipCard(c, false); });
+  function closeModal(refocus) {
+    if (!pModal || pModal.hidden) return;
+    pModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (refocus !== false && modalReturn) { try { modalReturn.focus({ preventScroll: true }); } catch (e) {} }
+    modalReturn = null;
+  }
+  $$('.card .fbtn').forEach(function (b) {
+    b.setAttribute('aria-haspopup', 'dialog');
+    b.addEventListener('click', function () { openModal(b.closest ? b.closest('.card') : b.parentNode.parentNode.parentNode, b); });
   });
-  document.addEventListener('click', function (e) { $$('.card.flip').forEach(function (c) { if (!c.contains(e.target)) flipCard(c, false, true); }); });
+  if (pModal) {
+    pModal.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t.closest && t.closest('[data-close]')) { closeModal(); return; }
+      if (t.closest && t.closest('.pm-cta')) closeModal(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (pModal.hidden) return;
+      if (e.key === 'Escape') { closeModal(); return; }
+      if (e.key !== 'Tab') return;
+      var f = $$('button, a[href], [tabindex]:not([tabindex="-1"])', pModal).filter(function (el) { return !el.disabled && el.offsetParent !== null; });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  }
+
+  // scroll reveal for section headings (subtle entrance; skipped entirely under reduced motion)
+  if (!reduce) {
+    var revealEls = $$('section h2, section .eyebrow, section .sub');
+    if (revealEls.length) {
+      document.body.classList.add('reveal-on');
+      revealEls.forEach(function (el) { el.classList.add('reveal'); });
+      if ('IntersectionObserver' in window) {
+        var rio = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); rio.unobserve(en.target); } });
+        }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+        revealEls.forEach(function (el) { rio.observe(el); });
+      } else {
+        revealEls.forEach(function (el) { el.classList.add('in'); });
+      }
+    }
+  }
+
+  // back to top
+  var toTop = $('#toTop');
+  if (toTop) {
+    var syncTop = function () { var y = window.scrollY || document.documentElement.scrollTop || 0; toTop.hidden = y < 600; };
+    window.addEventListener('scroll', syncTop, { passive: true });
+    syncTop();
+    toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+  }
   setCh(null);
-  // countdown (to a fixed date 60 days after first load day start)
-  var target = new Date('2026-11-27T00:00:00+03:00');
+  // countdown: points to the upcoming "جمعة الدار" (next Friday, 00:00 at +03:00) so it always reads live.
+  // To pin a specific campaign date instead, set CAMPAIGN to a fixed Date, e.g. new Date('2027-02-13T00:00:00+03:00').
+  var CAMPAIGN = null;
+  function nextFridayKSA() {
+    var now = new Date();
+    var ksa = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 3 * 3600000);
+    var add = (5 - ksa.getDay() + 7) % 7; if (add === 0) add = 7;
+    ksa.setDate(ksa.getDate() + add); ksa.setHours(0, 0, 0, 0);
+    return new Date(ksa.getTime() - 3 * 3600000);
+  }
+  var target = CAMPAIGN || nextFridayKSA();
   function tick() { var d = Math.max(0, target - new Date()), s = Math.floor(d / 1000);
     $('#cd-d').textContent = AR(Math.floor(s / 86400)); $('#cd-h').textContent = AR(Math.floor(s % 86400 / 3600)); $('#cd-m').textContent = AR(Math.floor(s % 3600 / 60)); $('#cd-s').textContent = AR(s % 60); }
   tick(); setInterval(tick, 1000);

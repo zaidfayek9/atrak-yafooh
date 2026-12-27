@@ -118,7 +118,7 @@ python -m http.server 8000
 - النماذج تنفّذ التحقق من المدخلات داخل المتصفح وتعرض رسائل توضيحية؛ لكنها لا ترسل البيانات فعليًا إلى واتساب أو البريد الإلكتروني، ولا تحفظها في قاعدة بيانات.
 - لا توجد سلة مشتريات أو عملية دفع أو تكامل فعلي مع وسائل الدفع المعروضة في التذييل.
 - روابط بعض صفحات الخدمة والسياسات والحسابات الاجتماعية عناصر توضيحية، وليست صفحات أو قنوات مرتبطة بخدمات فعلية.
-- موعد العدّ التنازلي محدد حاليًا في ملف js/main.js عند **27 نوفمبر 2026، الساعة 00:00 بتوقيت +03:00**. يجب تحديث قيمة target عند إعادة استخدام الحملة لموعد آخر.
+- موعد العدّ التنازلي يشير تلقائيًا إلى «جمعة الدار» القادمة (الجمعة التالية الساعة 00:00 بتوقيت +03:00)، ليبقى العدّ حيًا دائمًا. لضبط موعد حملة محدد، حدّد ثابت CAMPAIGN في ملف js/main.js بتاريخ ثابت.
 - بيانات المنتجات والأسعار والمقالات مكتوبة داخل ملفات الواجهة، وليست متصلة بنظام إدارة محتوى أو مخزن بيانات.
 
 ---
@@ -147,4 +147,4 @@ Clone the repository and open index.html, or serve the project with a local stat
 
 ### Current limitations
 
-This repository contains a front-end demo only. Form submissions are validated in the browser but are not sent to WhatsApp or email and are not persisted. There is no backend, checkout, or payment processing; some footer links are placeholders. The campaign countdown currently targets **November 27, 2026 at 00:00 (UTC+03:00)** and must be changed in js/main.js for a future campaign.
+This repository contains a front-end demo only. Form submissions are validated in the browser but are not sent to WhatsApp or email and are not persisted. There is no backend, checkout, or payment processing; some footer links are placeholders. The campaign countdown now points to the upcoming "House Friday" (the next Friday at 00:00, UTC+03:00) so it always shows a live count. To pin a specific campaign date, set the CAMPAIGN constant in js/main.js.
