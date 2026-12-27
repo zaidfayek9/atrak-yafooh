@@ -168,7 +168,9 @@
   var inFrame = false; try { inFrame = window.self !== window.top; } catch (er) { inFrame = true; }
   var hdr = $('#header');
   // Desktop in the hosted frame: ask the viewer for its full-screen layout so the page scrolls inside the frame (real sticky header)
-  var scEl = document.getElementById('sc'), FS = !!(scEl && inFrame && window.innerWidth >= 768);
+  // Full-screen frame mode at ANY width: the page scrolls inside #sc so the sticky header truly pins to the top.
+  // (The old >=768px gate left narrow frames on the manual translate trick, which made the header drift down the page while scrolling.)
+  var scEl = document.getElementById('sc'), FS = !!(scEl && inFrame);
   if (FS) { document.documentElement.setAttribute('data-instinct-full-screen', ''); document.documentElement.classList.add('fs'); }
   var SCR = FS ? scEl : document.documentElement;
   function headerFollow() { if (!inFrame || FS) return; hdr.style.transform = "translate3d(0," + (lastTop <= 0 ? 0 : lastTop + TH + 52) + "px,0)"; }
