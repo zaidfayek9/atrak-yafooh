@@ -118,7 +118,7 @@ python -m http.server 8000
 - النماذج تنفّذ التحقق من المدخلات داخل المتصفح وتعرض رسائل توضيحية؛ لكنها لا ترسل البيانات فعليًا إلى واتساب أو البريد الإلكتروني، ولا تحفظها في قاعدة بيانات.
 - لا توجد سلة مشتريات أو عملية دفع أو تكامل فعلي مع وسائل الدفع المعروضة في التذييل.
 - روابط بعض صفحات الخدمة والسياسات والحسابات الاجتماعية عناصر توضيحية، وليست صفحات أو قنوات مرتبطة بخدمات فعلية.
-- موعد العدّ التنازلي يشير تلقائيًا إلى «جمعة الدار» القادمة (الجمعة التالية الساعة 00:00 بتوقيت +03:00)، ليبقى العدّ حيًا دائمًا. لضبط موعد حملة محدد، حدّد ثابت CAMPAIGN في ملف js/main.js بتاريخ ثابت.
+- موعد العدّ التنازلي يشير تلقائيًا إلى «جمعة الدار» القادمة (الجمعة التالية الساعة 00:00 بتوقيت +03:00)، ليبقى العدّ حيًا دائمًا. لضبط موعد حملة محدد، حدّد ثابت CAMPAIGN في ملف js/main.js بتاريخ ثابت. الهيدر ثابت أعلى الشاشة (position: fixed) في كل الأوضاع، ويوجد زر في الهيدر للتبديل إلى الوضع الفاتح «رمال» مع حفظ الاختيار في localStorage؛ الوضع الداكن (عود) هو الافتراضي دائمًا.
 - بيانات المنتجات والأسعار والمقالات مكتوبة داخل ملفات الواجهة، وليست متصلة بنظام إدارة محتوى أو مخزن بيانات.
 
 ---
@@ -147,4 +147,4 @@ Clone the repository and open index.html, or serve the project with a local stat
 
 ### Current limitations
 
-This repository contains a front-end demo only. Form submissions are validated in the browser but are not sent to WhatsApp or email and are not persisted. There is no backend, checkout, or payment processing; some footer links are placeholders. The campaign countdown now points to the upcoming "House Friday" (the next Friday at 00:00, UTC+03:00) so it always shows a live count. To pin a specific campaign date, set the CAMPAIGN constant in js/main.js.
+This repository contains a front-end demo only. Form submissions are validated in the browser but are not sent to WhatsApp or email and are not persisted. There is no backend, checkout, or payment processing; some footer links are placeholders. The campaign countdown now points to the upcoming "House Friday" (the next Friday at 00:00, UTC+03:00) so it always shows a live count. To pin a specific campaign date, set the CAMPAIGN constant in js/main.js. The header is fixed to the top in every mode, and a header toggle switches to an optional light “sand” theme (remembered in localStorage; the dark oud theme remains the default).

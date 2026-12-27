@@ -7,6 +7,20 @@
   var mb = $('#menuBtn'), nav = $('#nav');
   mb.addEventListener('click', function () { var o = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', o); });
   $$('#nav a').forEach(function (a) { a.addEventListener('click', function () { nav.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); }); });
+  // light sand theme toggle (dark oud stays the default identity; the choice is remembered)
+  var themeBtn = $('#themeBtn');
+  function syncTheme() {
+    var light = document.documentElement.dataset.theme === 'light';
+    if (themeBtn) { themeBtn.setAttribute('aria-pressed', light); var lbl = light ? 'الوضع الداكن' : 'الوضع الفاتح'; themeBtn.setAttribute('aria-label', lbl); themeBtn.title = lbl; }
+    var mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', light ? '#F5EFE2' : '#1E1612');
+  }
+  if (themeBtn) themeBtn.addEventListener('click', function () {
+    var light = document.documentElement.dataset.theme !== 'light';
+    if (light) document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem('yafooh-theme', light ? 'light' : 'dark'); } catch (e) {}
+    syncTheme();
+  });
+  syncTheme();
   // filter
   $$('.fl').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -166,14 +180,13 @@
   // Hosted pages sit in a full-height iframe under the host's own sticky bar: a normal sticky header never leaves the top of
   // the page there, so in a frame the header is moved to the visible top of the screen (below the host bar).
   var inFrame = false; try { inFrame = window.self !== window.top; } catch (er) { inFrame = true; }
-  var hdr = $('#header');
   // Desktop in the hosted frame: ask the viewer for its full-screen layout so the page scrolls inside the frame (real sticky header)
   // Full-screen frame mode at ANY width: the page scrolls inside #sc so the sticky header truly pins to the top.
   // (The old >=768px gate left narrow frames on the manual translate trick, which made the header drift down the page while scrolling.)
   var scEl = document.getElementById('sc'), FS = !!(scEl && inFrame);
   if (FS) { document.documentElement.setAttribute('data-instinct-full-screen', ''); document.documentElement.classList.add('fs'); }
   var SCR = FS ? scEl : document.documentElement;
-  function headerFollow() { if (!inFrame || FS) return; hdr.style.transform = "translate3d(0," + (lastTop <= 0 ? 0 : lastTop + TH + 52) + "px,0)"; }
+  // the header is position:fixed in CSS, so it pins to the top in every mode with no scroll compensation
   function pageH() { var f = document.getElementById('footer'); return f ? Math.min(SCR.scrollHeight, f.offsetTop + f.offsetHeight) : SCR.scrollHeight; }
   function putY() { wrap.style.transform = 'translateY(' + Math.max(0, Math.min(s.y - MH, pageH() - MH)) + 'px)'; }
   function setBottom(bottom) {
@@ -193,7 +206,7 @@
   function onIO(es) {
     es.forEach(function (e) { vis[e.target.getAttribute('data-i')] = e.isIntersecting; });
     var mx = -1, mn = 1e9; for (var k in vis) { if (vis[k]) { if (+k > mx) mx = +k; if (+k < mn) mn = +k; } }
-    if (mx >= 0) { lastTop = mn * TH; headerFollow(); setBottom((mx + 1) * TH); }
+    if (mx >= 0) { lastTop = mn * TH; setBottom((mx + 1) * TH); }
   }
   function buildTrackers() {
     var H = pageH(); if (Math.abs(H - H0) < TH && trkBox) return; H0 = H;
@@ -273,7 +286,7 @@
     if (FS) { t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); return; }
     // aim a little above the section so its heading is not hidden by the (host + site) headers
     var m = document.createElement('i'); m.setAttribute('aria-hidden', 'true');
-    m.style.cssText = 'position:absolute;left:0;width:1px;height:1px;pointer-events:none;top:' + Math.max(0, t.offsetTop - (inFrame ? 130 : 70)) + 'px';
+    m.style.cssText = 'position:absolute;left:0;width:1px;height:1px;pointer-events:none;top:' + Math.max(0, t.offsetTop - (inFrame ? 130 : 76)) + 'px';
     document.body.appendChild(m);
     m.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     setTimeout(function () { m.remove(); }, 2500);
