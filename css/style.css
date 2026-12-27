@@ -428,3 +428,7 @@ html[data-theme="light"] .footer .r-copy .copy{color:#2B2016}
 html[data-theme="light"] .fmsg{color:var(--color-saffron-dk)}
 html[data-theme="light"] .footer a.soc{border-color:rgba(30,22,18,.35);color:var(--color-ink)}
 @media(max-width:760px){html[data-theme="light"] .nav{background:#F5EFE2;border-bottom-color:rgba(122,86,20,.4)}html[data-theme="light"] .nav a{border-bottom-color:rgba(30,22,18,.12)}}
+
+/* narrow pane: the hero title must shrink/wrap inside its column, never clip */
+.hero>*{min-width:0}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:clamp(44px,11vw,76px)}}
