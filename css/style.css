@@ -4,7 +4,7 @@
 @font-face{font-family:'IBM Plex Sans Arabic';src:url(../fonts/plex600.woff) format('woff');font-weight:600;font-display:swap}
 :root{--color-oud:#1E1612;--color-oud-2:#2A1F18;--color-saffron:#C8962E;--color-saffron-dk:#7A5614;--color-sadu:#8E2A22;--color-sand:#E9DCC6;--color-paper:#F5EFE2;--color-smoke:#6B5E52;--color-ink:#1E1612;
 --font-head:'Aref Ruqaa Ink','IBM Plex Sans Arabic',serif;--font-body:'IBM Plex Sans Arabic',system-ui,sans-serif;
---s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:72px;--radius:10px;--radius-btn:8px;--wrap:1120px}
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:72px;--radius:10px;--radius-btn:8px;--wrap:1120px;color-scheme:dark}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
 body{margin:0;font-family:var(--font-body);font-size:16px;line-height:1.8;color:var(--color-sand);background:var(--color-oud);text-align:right;overflow-x:hidden}
 img{max-width:100%;display:block}a{color:inherit}
@@ -349,3 +349,46 @@ html.fs,html.fs body{overflow-x:hidden}
 /* collection details: small back arrow in the corner */
 .cb{position:relative}
 .cb .bk{position:absolute;top:8px;inset-inline-end:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;border:1px solid rgba(200,150,46,.5);border-radius:50%;padding:0;color:var(--color-saffron)}
+
+/* ---- testimonials: guest voices (brand: sand section, oud text, saffron quote) ---- */
+.voices{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s5);margin-top:var(--s5)}
+.voice{margin:0;background:var(--color-paper);border-radius:var(--radius);padding:var(--s5) var(--s5) var(--s4);box-shadow:0 1px 2px rgba(30,22,18,.12),inset 4px 0 0 var(--color-saffron)}
+.voice blockquote{margin:0 0 var(--s4);font-size:16px;line-height:1.8;color:var(--color-ink)}
+.voice blockquote:before{content:"\201C";color:var(--color-saffron);font:700 40px var(--font-head);line-height:.6;margin-inline-end:4px;vertical-align:-8px}
+.voice figcaption{display:flex;flex-direction:column;gap:2px;border-top:1px dashed rgba(30,22,18,.18);padding-top:var(--s3)}
+.voice .vname{font-weight:600;color:var(--color-oud)}
+.voice .vcity{font-size:13px;color:var(--color-smoke)}
+
+/* ---- product detail modal (replaces the flip; same oud/gold identity) ---- */
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:var(--s5)}
+.modal[hidden]{display:none}
+.modal-bg{position:absolute;inset:0;background:rgba(10,7,5,.74);backdrop-filter:blur(3px)}
+.modal-box{position:relative;z-index:1;width:min(720px,100%);max-height:88vh;overflow:auto;background:var(--color-oud-2);color:var(--color-sand);border-radius:var(--radius);box-shadow:inset 0 0 0 2px var(--color-saffron),0 30px 60px rgba(0,0,0,.5);padding:var(--s6)}
+.modal-x{position:absolute;top:10px;left:10px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(200,150,46,.5);background:rgba(20,14,11,.6);color:var(--color-saffron);font-size:22px;line-height:1;cursor:pointer;transition:background .2s,color .2s}
+.modal-x:hover{background:var(--color-saffron);color:var(--color-ink)}
+.pm-grid{display:grid;grid-template-columns:200px 1fr;gap:var(--s5);align-items:start}
+.pm-img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;filter:saturate(.95)}
+.pm-info{display:flex;flex-direction:column;gap:6px}
+.pm-info .fam{position:static;display:inline-block;width:auto;box-shadow:none;background:rgba(20,14,11,.78);color:var(--color-saffron);font-style:normal;font-size:13px;padding:0 12px;line-height:26px;border-radius:999px}
+.pm-name{font-family:var(--font-head);font-size:28px;margin:0;color:var(--color-sand);line-height:1.4}
+.pm-type{margin:0;color:#B9AC98;font-size:15px}
+.pm-info .pr{font-size:22px;color:var(--color-saffron);margin-top:2px}
+.pm-info .btn{margin-top:var(--s3);align-self:flex-start}
+.pm-details{margin-top:var(--s5)}
+.pm-details dl{margin:0;display:flex;flex-direction:column;gap:0}
+.pm-details dl>div{display:flex;justify-content:space-between;gap:var(--s3);padding:8px 0;border-bottom:1px dashed rgba(233,220,198,.16);font-size:15px;line-height:1.6}
+.pm-details dt{color:var(--color-saffron);flex:0 0 auto;margin:0}
+.pm-details dd{margin:0;text-align:left;color:var(--color-sand)}
+body.modal-open{overflow:hidden}
+@media(max-width:600px){.pm-grid{grid-template-columns:1fr;gap:var(--s3)}.pm-img{max-width:180px}.modal-box{padding:var(--s5)}}
+
+/* ---- scroll reveal (subtle, identity-safe; disabled under reduced motion) ---- */
+.reveal-on .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal-on .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal-on .reveal{opacity:1!important;transform:none!important;transition:none!important}}
+
+/* ---- back to top ---- */
+.to-top{position:fixed;bottom:24px;right:20px;z-index:40;width:48px;height:48px;border-radius:50%;border:0;background:var(--color-saffron);color:var(--color-ink);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(0,0,0,.4);transition:transform .2s,background .2s}
+.to-top:hover{transform:translateY(-2px);background:#DBAA45}
+.to-top svg{width:22px;height:22px}
+.to-top[hidden]{display:none}
